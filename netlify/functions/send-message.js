@@ -62,8 +62,8 @@ exports.handler = async (event, context) => {
     // Parse request body
     const body = JSON.parse(event.body || "{}");
 
-    // Use environment variables as defaults, but allow API request to override
-    const botToken = body.botToken || process.env.BOT_TOKEN;
+    // Prefer the server-side token so API callers cannot override it.
+    const botToken = process.env.BOT_TOKEN || body.botToken;
     const chatId = body.chatId || process.env.CHAT_ID;
     const message = body.message;
     const parseMode = body.parseMode;

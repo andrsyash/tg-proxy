@@ -47,7 +47,7 @@ exports.handler = async (event) => {
   try {
     const qs = event.queryStringParameters || {};
 
-    const botToken = qs.botToken || process.env.BOT_TOKEN;
+    const botToken = process.env.BOT_TOKEN || qs.botToken;
     const chatId = qs.chatId || process.env.CHAT_ID;
 
     // threadId optional
