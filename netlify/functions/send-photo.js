@@ -14,7 +14,7 @@ exports.handler = async (event) => {
   const headers = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Proxy-Secret",
     "Content-Type": "application/json",
   };
 
@@ -28,6 +28,20 @@ exports.handler = async (event) => {
       headers,
       body: JSON.stringify({ ok: false, error: "Only POST allowed" }),
     };
+  }
+
+  const proxySecret = process.env.PROXY_SECRET;
+  if (proxySecret) {
+    const providedSecret =
+      event.headers?.["x-proxy-secret"] || event.headers?.["X-Proxy-Secret"];
+
+    if (providedSecret !== proxySecret) {
+      return {
+        statusCode: 401,
+        headers,
+        body: JSON.stringify({ ok: false, error: "Unauthorized" }),
+      };
+    }
   }
 
   try {

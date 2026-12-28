@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -48,15 +48,15 @@
   <body>
     <div class="header">
       <h1>🤖 Telegram Bot Proxy API</h1>
-      <p>使用 Netlify Serverless Function 發送 Telegram 訊息</p>
+      <p>Send Telegram messages using a Netlify Serverless Function</p>
     </div>
 
-    <h2>API 端點</h2>
+    <h2>API Endpoint</h2>
     <div class="api-endpoint">POST /api/send-message</div>
 
-    <h2>使用方式</h2>
+    <h2>Usage</h2>
     <div class="example">
-      <h3>請求範例：</h3>
+      <h3>Request Example:</h3>
       <pre><code>{
   "botToken": "your-bot-token",
   "chatId": "chat-id-or-username", 
@@ -66,30 +66,30 @@
 }</code></pre>
     </div>
 
-    <h2>快速測試</h2>
+    <h2>Quick Test</h2>
     <div class="example">
-      <p>使用以下 curl 命令測試 API：</p>
+      <p>Use the following curl command to test the API:</p>
       <pre><code>curl -X POST https://yourdomain.netlify.app/api/send-message \
   -H "Content-Type: application/json" \
   -d '{
     "botToken": "YOUR_BOT_TOKEN",
     "chatId": "YOUR_CHAT_ID", 
-    "message": "測試訊息",
+    "message": "Test message",
     "threadId": 123
   }'</code></pre>
     </div>
 
-    <h2>文件</h2>
-    <a href="https://github.com/cpsc2fe/tg-proxy" class="button"
-      >查看 GitHub 儲存庫</a
+    <h2>Documentation</h2>
+    <a href="https://github.com/andrsyash/tg-proxy" class="button"
+      >View GitHub Repository</a
     >
 
     <script>
-      // 簡單的測試介面
+      // Simple test interface
       function createTestForm() {
         const container = document.createElement("div");
         container.innerHTML = `
-                <h2>線上測試</h2>
+                <h2>Online Test</h2>
                 <div class="example">
                     <form id="testForm">
                         <p>
@@ -98,17 +98,17 @@
                         </p>
                         <p>
                             <label>Chat ID:</label><br>
-                            <input type="text" id="chatId" style="width: 100%; padding: 0.5rem; margin: 0.25rem 0;" placeholder="123456789 或 @username">
+                            <input type="text" id="chatId" style="width: 100%; padding: 0.5rem; margin: 0.25rem 0;" placeholder="123456789 or @username">
                         </p>
                         <p>
-                            <label>Thread ID (選用):</label><br>
-                            <input type="text" id="threadId" style="width: 100%; padding: 0.5rem; margin: 0.25rem 0;" placeholder="訊息串 ID (僅適用於群組主題)">
+                            <label>Thread ID (optional):</label><br>
+                            <input type="text" id="threadId" style="width: 100%; padding: 0.5rem; margin: 0.25rem 0;" placeholder="Message thread ID (only for group topics)">
                         </p>
                         <p>
-                            <label>訊息:</label><br>
-                            <textarea id="message" style="width: 100%; padding: 0.5rem; margin: 0.25rem 0; height: 80px;" placeholder="要發送的訊息..."></textarea>
+                            <label>Message:</label><br>
+                            <textarea id="message" style="width: 100%; padding: 0.5rem; margin: 0.25rem 0; height: 80px;" placeholder="Message to send..."></textarea>
                         </p>
-                        <button type="submit" class="button">發送測試訊息</button>
+                        <button type="submit" class="button">Send Test Message</button>
                     </form>
                     <div id="result" style="margin-top: 1rem;"></div>
                 </div>
@@ -129,11 +129,11 @@
 
             if (!botToken || !chatId || !message) {
               resultDiv.innerHTML =
-                '<p style="color: red;">請填寫所有必填欄位</p>';
+                '<p style="color: red;">Please fill in all required fields</p>';
               return;
             }
 
-            resultDiv.innerHTML = "<p>發送中...</p>";
+            resultDiv.innerHTML = "<p>Sending...</p>";
 
             try {
               const requestBody = {
@@ -142,7 +142,7 @@
                 message,
               };
 
-              // 只有在 threadId 有值時才加入
+              // Add threadId only when it has a value
               if (threadId && threadId.trim()) {
                 requestBody.threadId = parseInt(threadId.trim());
               }
@@ -158,17 +158,17 @@
               const result = await response.json();
 
               if (result.success) {
-                resultDiv.innerHTML = `<p style="color: green;">✅ 訊息發送成功！<br>訊息 ID: ${result.messageId}</p>`;
+                resultDiv.innerHTML = `<p style="color: green;">✅ Message sent successfully!<br>Message ID: ${result.messageId}</p>`;
               } else {
-                resultDiv.innerHTML = `<p style="color: red;">❌ 發送失敗: ${result.error}</p>`;
+                resultDiv.innerHTML = `<p style="color: red;">❌ Sending failed: ${result.error}</p>`;
               }
             } catch (error) {
-              resultDiv.innerHTML = `<p style="color: red;">❌ 請求錯誤: ${error.message}</p>`;
+              resultDiv.innerHTML = `<p style="color: red;">❌ Request error: ${error.message}</p>`;
             }
           });
       }
 
-      // 載入測試表單
+      // Render the test form
       createTestForm();
     </script>
   </body>

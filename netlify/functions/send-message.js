@@ -19,8 +19,8 @@ exports.handler = async (event, context) => {
   // Set CORS headers
   const headers = {
     "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Proxy-Secret",
     "Content-Type": "application/json",
   };
 
@@ -42,6 +42,20 @@ exports.handler = async (event, context) => {
         error: "Method not allowed. Use POST.",
       }),
     };
+  }
+
+  const proxySecret = process.env.PROXY_SECRET;
+  if (proxySecret) {
+    const providedSecret =
+      event.headers?.["x-proxy-secret"] || event.headers?.["X-Proxy-Secret"];
+
+    if (providedSecret !== proxySecret) {
+      return {
+        statusCode: 401,
+        headers,
+        body: JSON.stringify({ success: false, error: "Unauthorized" }),
+      };
+    }
   }
 
   try {

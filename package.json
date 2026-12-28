@@ -9,14 +9,15 @@
     "test": "echo 'No tests yet'"
   },
   "dependencies": {
-    "axios": "^1.6.0"
+    "axios": "^1.23.0",
+    "form-data": "^4.0.7"
   },
   "devDependencies": {
-    "netlify-cli": "^17.0.0"
+    "netlify-cli": "^27.33.0"
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/cpsc2fe/tg-proxy.git"
+    "url": "https://github.com/andrsyash/tg-proxy.git"
   },
   "keywords": [
     "telegram",

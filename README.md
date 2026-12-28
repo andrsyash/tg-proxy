@@ -44,6 +44,20 @@ curl -X POST https://yourdomain.netlify.app/api/send-message \
   }'
 ```
 
+## Local Development
+
+Requirements: Node.js 22.13 or newer.
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+The local site is available at `http://localhost:8888`. Put your real values in
+`.env`; it is ignored by Git. Outbound Telegram requests require HTTPS access to
+`api.telegram.org` from the machine running Netlify Dev.
+
 ---
 
 ## Documentation
@@ -159,6 +173,8 @@ Because this Netlify proxy only sends outbound messages, you still need a way to
 
 ## 4. Security Recommendations
 
-- Never leave `BOT_TOKEN` in client-side code or public repositories.
-- Although the proxy accepts `botToken` in the request body, consider moving the token into Netlify Environment Variables and modifying the function to read `process.env.BOT_TOKEN`.
-- Restrict access to the proxy endpoint if possible, for example by requiring a secret header such as `X-Proxy-Secret`.
+- Never commit `BOT_TOKEN` or `.env` files. Keep local `.env` files ignored by Git.
+- Store `BOT_TOKEN` and `CHAT_ID` in Netlify Environment Variables. Both
+  functions use them when the request omits these fields.
+- Set `PROXY_SECRET` in Netlify Environment Variables to require the
+  `X-Proxy-Secret` header on both API endpoints.
