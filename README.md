@@ -10,6 +10,9 @@ POST /api/send-message
 POST /api/send-photo
 POST /api/get-updates
 POST /api/delete-webhook
+POST /api/telegram-webhook
+POST /api/set-webhook
+GET  /api/webhook-info
 ```
 
 When PROXY_SECRET is configured, every POST request must include:
@@ -25,6 +28,14 @@ X-Proxy-Secret: <PROXY_SECRET>
 | BOT_TOKEN | Yes, for polling | Telegram bot token from BotFather |
 | PROXY_SECRET | Strongly recommended | Shared secret required by API callers |
 | CHAT_ID | Optional | Default destination for outgoing messages |
+| TELEGRAM_WEBHOOK_SECRET | Required for webhook mode | Secret verified in Telegram webhook header |
+| RABBITMQ_PUBLISH_URL | Required for webhook mode | Public RabbitMQ Management publish endpoint |
+| RABBITMQ_PUB_USER | Required for webhook mode | Publish-only RabbitMQ username |
+| RABBITMQ_PUB_PASSWORD | Required for webhook mode | Publish-only RabbitMQ password |
+| RABBITMQ_ROUTING_KEY | Optional | Routing key, defaults to `telegram.update` |
+| WEBHOOK_URL | Optional | Telegram webhook URL registered by `/api/set-webhook` |
+| TELEGRAM_WEBHOOK_ALLOWED_UPDATES | Optional | JSON array or comma-separated Telegram update types |
+| TELEGRAM_WEBHOOK_MAX_CONNECTIONS | Optional | Telegram webhook concurrency, defaults to 10 |
 
 The functions prefer BOT_TOKEN from the environment and do not allow request
 data to replace it. Never commit the bot token or a local .env file.
@@ -119,6 +130,38 @@ process should poll the same bot at a time.
 
 Telegram does not allow getUpdates while a webhook is active. Before the first
 polling run, call /api/delete-webhook.
+
+## RabbitMQ Webhook Mode
+
+Telegram can deliver updates to:
+
+```text
+POST /api/telegram-webhook
+```
+
+The webhook function verifies `X-Telegram-Bot-Api-Secret-Token`, publishes the
+raw update to RabbitMQ with `delivery_mode=2`, and returns HTTP 200 only after
+RabbitMQ confirms `routed: true`.
+
+Register the webhook through the protected helper:
+
+```http
+POST /api/set-webhook
+Content-Type: application/json
+X-Proxy-Secret: <PROXY_SECRET>
+
+{}
+```
+
+Check Telegram delivery status:
+
+```http
+GET /api/webhook-info
+X-Proxy-Secret: <PROXY_SECRET>
+```
+
+Webhook and `/api/get-updates` are mutually exclusive. Stop the polling process
+before enabling the webhook. To roll back, call `/api/delete-webhook`.
 
 ## Delete a Webhook
 
