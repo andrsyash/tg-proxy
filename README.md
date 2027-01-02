@@ -8,6 +8,7 @@ updates through long polling.
 ```text
 POST /api/send-message
 POST /api/send-photo
+POST /api/send-operator-alert
 POST /api/get-updates
 POST /api/delete-webhook
 POST /api/telegram-webhook
@@ -23,19 +24,21 @@ X-Proxy-Secret: <PROXY_SECRET>
 
 ## Netlify Environment Variables
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| BOT_TOKEN | Yes, for polling | Telegram bot token from BotFather |
-| PROXY_SECRET | Strongly recommended | Shared secret required by API callers |
-| CHAT_ID | Optional | Default destination for outgoing messages |
-| TELEGRAM_WEBHOOK_SECRET | Required for webhook mode | Secret verified in Telegram webhook header |
-| RABBITMQ_PUBLISH_URL | Required for webhook mode | Public RabbitMQ Management publish endpoint |
-| RABBITMQ_PUB_USER | Required for webhook mode | Publish-only RabbitMQ username |
-| RABBITMQ_PUB_PASSWORD | Required for webhook mode | Publish-only RabbitMQ password |
-| RABBITMQ_ROUTING_KEY | Optional | Routing key, defaults to `telegram.update` |
-| WEBHOOK_URL | Optional | Telegram webhook URL registered by `/api/set-webhook` |
-| TELEGRAM_WEBHOOK_ALLOWED_UPDATES | Optional | JSON array or comma-separated Telegram update types |
-| TELEGRAM_WEBHOOK_MAX_CONNECTIONS | Optional | Telegram webhook concurrency, defaults to 10 |
+| Variable                         | Required                     | Purpose                                               |
+| -------------------------------- | ---------------------------- | ----------------------------------------------------- |
+| BOT_TOKEN                        | Yes, for polling             | Telegram bot token from BotFather                     |
+| PROXY_SECRET                     | Strongly recommended         | Shared secret required by API callers                 |
+| OPERATOR_ALERT_BOT_TOKEN         | Required for operator alerts | Token of the separate notification bot                |
+| OPERATOR_ALERT_CHAT_ID           | Required for operator alerts | Destination Telegram group chat ID                    |
+| CHAT_ID                          | Optional                     | Default destination for outgoing messages             |
+| TELEGRAM_WEBHOOK_SECRET          | Required for webhook mode    | Secret verified in Telegram webhook header            |
+| RABBITMQ_PUBLISH_URL             | Required for webhook mode    | Public RabbitMQ Management publish endpoint           |
+| RABBITMQ_PUB_USER                | Required for webhook mode    | Publish-only RabbitMQ username                        |
+| RABBITMQ_PUB_PASSWORD            | Required for webhook mode    | Publish-only RabbitMQ password                        |
+| RABBITMQ_ROUTING_KEY             | Optional                     | Routing key, defaults to `telegram.update`            |
+| WEBHOOK_URL                      | Optional                     | Telegram webhook URL registered by `/api/set-webhook` |
+| TELEGRAM_WEBHOOK_ALLOWED_UPDATES | Optional                     | JSON array or comma-separated Telegram update types   |
+| TELEGRAM_WEBHOOK_MAX_CONNECTIONS | Optional                     | Telegram webhook concurrency, defaults to 10          |
 
 The functions prefer BOT_TOKEN from the environment and do not allow request
 data to replace it. Never commit the bot token or a local .env file.
@@ -86,6 +89,27 @@ Optional query parameters:
 - caption - image caption.
 
 Send the same X-Proxy-Secret header as for /api/send-message.
+
+## Send an Operator Alert
+
+This endpoint always uses `OPERATOR_ALERT_BOT_TOKEN` and
+`OPERATOR_ALERT_CHAT_ID` from Netlify Environment Variables. The caller cannot
+override either value.
+
+```http
+POST /api/send-operator-alert
+Content-Type: application/json
+X-Proxy-Secret: <PROXY_SECRET>
+```
+
+```json
+{
+  "message": "Требуется оператор\nБеседа: #42"
+}
+```
+
+The message must contain from 1 to 4096 characters. A successful response
+contains the Telegram `messageId`.
 
 ## Receive Incoming Updates
 
